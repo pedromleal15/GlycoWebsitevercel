@@ -42,6 +42,11 @@ export function SiteFooter() {
             Recursos
           </p>
           <ul className="mt-4 space-y-2 text-sm text-zinc-700">
+            <li>
+              <Link href="/design/off-you-go" className="hover:text-black">
+                Estudo Off You Go
+              </Link>
+            </li>
             {site.footer.resources.map((l) => (
               <li key={l.label}>
                 <Link href={l.href} className="hover:text-black">
