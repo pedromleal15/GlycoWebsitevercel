@@ -8,7 +8,7 @@ const source = "https://contralabs.com/frontierdesign/jobs/off-you-go";
 const reference = entries[0];
 const button = "glyco-pill cursor-pointer border border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-100";
 
-function Preview({ entry, live }: { entry: (typeof entries)[number]; live: boolean }) {
+function Preview({ entry }: { entry: (typeof entries)[number] }) {
   const [progress, setProgress] = useState(0);
 
   function updateProgress(event: UIEvent<HTMLDivElement>) {
@@ -24,35 +24,23 @@ function Preview({ entry, live }: { entry: (typeof entries)[number]; live: boole
           Abrir original ↗
         </a>
       </div>
-      {live ? (
-        <iframe
-          src={entry.live}
-          title={`Site de ${entry.name}`}
-          sandbox="allow-scripts"
-          referrerPolicy="no-referrer"
-          className="h-[min(65vh,650px)] w-full rounded-xl border border-zinc-200"
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label={`Captura rolável de ${entry.name}`}
+        onScroll={updateProgress}
+        className="h-[min(60vh,600px)] overflow-auto rounded-xl bg-zinc-100"
+      >
+        <Image
+          src={entry.image}
+          alt={`Captura do site Off You Go por ${entry.name}`}
+          width={1440}
+          height={900}
+          unoptimized
+          className="h-auto w-full"
         />
-      ) : (
-        <>
-          <div
-            tabIndex={0}
-            role="region"
-            aria-label={`Captura rolável de ${entry.name}`}
-            onScroll={updateProgress}
-            className="h-[min(60vh,600px)] overflow-auto rounded-xl bg-zinc-100"
-          >
-            <Image
-              src={entry.image}
-              alt={`Captura do site Off You Go por ${entry.name}`}
-              width={1440}
-              height={900}
-              unoptimized
-              className="h-auto w-full"
-            />
-          </div>
-          <p className="mt-2 text-right text-xs tabular-nums text-zinc-600">Rolagem {progress}%</p>
-        </>
-      )}
+      </div>
+      <p className="mt-2 text-right text-xs tabular-nums text-zinc-600">Rolagem {progress}%</p>
     </div>
   );
 }
@@ -91,7 +79,6 @@ function parseSaved(value: string) {
 export function BenchmarkGallery({ initialId }: { initialId?: string }) {
   const [selected, setSelected] = useState(() => Math.max(0, entries.findIndex((item) => item.id === initialId)));
   const [compare, setCompare] = useState(false);
-  const [live, setLive] = useState(false);
   const stored = useSyncExternalStore(subscribeToSaved, readSaved, () => "[]");
   const [sessionSaved, setSessionSaved] = useState<string[] | null>(null);
   const saved = sessionSaved ?? parseSaved(stored);
@@ -112,7 +99,6 @@ export function BenchmarkGallery({ initialId }: { initialId?: string }) {
   function toggleCompare() {
     if (!compare && selected === 0) select(1);
     setCompare(!compare);
-    setLive(false);
   }
 
   function toggleSaved() {
@@ -141,14 +127,7 @@ export function BenchmarkGallery({ initialId }: { initialId?: string }) {
           <h2 id="viewer-title" className="text-xl font-semibold">Visualizador</h2>
           <div className="flex flex-wrap gap-2">
             <button className={button} type="button" aria-pressed={compare} onClick={toggleCompare}>Comparar</button>
-            <button
-              className={button}
-              type="button"
-              aria-pressed={live}
-              onClick={() => { setLive(!live); setCompare(false); }}
-            >
-              Site ao vivo
-            </button>
+            <a className={button} href={entry.live} target="_blank" rel="noreferrer">Site ao vivo ↗</a>
             <button className={button} type="button" aria-pressed={saved.includes(entry.id)} onClick={toggleSaved}>
               {saved.includes(entry.id) ? "Salvo" : "Salvar"}
             </button>
@@ -157,8 +136,8 @@ export function BenchmarkGallery({ initialId }: { initialId?: string }) {
         </div>
         <p className="text-sm text-zinc-600" role="status">{shareStatus}</p>
         <div className={compare ? "grid gap-4 md:grid-cols-2" : ""}>
-          {compare && <Preview entry={reference} live={false} />}
-          <Preview key={entry.id} entry={entry} live={live} />
+          {compare && <Preview entry={reference} />}
+          <Preview key={entry.id} entry={entry} />
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2" aria-label="Navegação entre versões">
           <button className={button} type="button" onClick={() => select(selected - 1)}>← Anterior</button>
